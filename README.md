@@ -23,6 +23,7 @@ A aplicação abre em `http://localhost:4200`.
 
 - Listagem de doações com a situação de validade (Ok, Urgente ou Vencida)
 - Cadastro de doação, com exibição das mensagens de validação devolvidas pela API
+- Edição e remoção de doações
 
 ## Próximos passos
 
