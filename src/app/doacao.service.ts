@@ -23,4 +23,12 @@ export class DoacaoService {
   remover(id: number): Observable<void> {
     return this.http.delete<void>(`${this.url}/${id}`);
   }
+
+  reservar(id: number): Observable<Doacao> {
+    return this.http.post<Doacao>(`${this.url}/${id}/reservar`, null);
+  }
+
+  entregar(id: number): Observable<Doacao> {
+    return this.http.post<Doacao>(`${this.url}/${id}/entregar`, null);
+  }
 }

@@ -96,3 +96,33 @@ button.perigo:hover {
   display: flex;
   gap: 0.5rem;
 }
+.status {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.status-disponivel {
+  background: #e8f5ee;
+  color: #1f6f43;
+}
+
+.status-reservada {
+  background: #fff4d6;
+  color: #8a5a00;
+}
+
+.status-entregue {
+  background: #e3ecfb;
+  color: #1d4e9e;
+}
+
+button.sucesso {
+  background: #1d4e9e;
+}
+
+button.sucesso:hover {
+  background: #163b78;
+}

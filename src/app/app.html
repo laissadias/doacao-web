@@ -43,6 +43,10 @@
     }
   </section>
 
+  @if (aviso()) {
+    <p class="erro">{{ aviso() }}</p>
+  }
+
   @if (erro()) {
     <p class="erro">{{ erro() }}</p>
   } @else if (doacoes().length === 0) {
@@ -56,6 +60,7 @@
           <th>Quantidade</th>
           <th>Validade</th>
           <th>Situação</th>
+          <th>Status</th>
           <th>Ações</th>
         </tr>
       </thead>
@@ -67,7 +72,14 @@
             <td>{{ doacao.quantidadeKg }} kg</td>
             <td>{{ doacao.validadeEmDias }} {{ doacao.validadeEmDias === 1 ? 'dia' : 'dias' }}</td>
             <td>{{ situacao(doacao) }}</td>
+            <td><span [class]="classeStatus(doacao.status)">{{ rotulo(doacao.status) }}</span></td>
             <td class="acoes">
+              @if (doacao.status === 'DISPONIVEL' && doacao.validadeEmDias > 0) {
+                <button type="button" class="pequeno sucesso" (click)="reservar(doacao)">Reservar</button>
+              }
+              @if (doacao.status === 'RESERVADA') {
+                <button type="button" class="pequeno sucesso" (click)="entregar(doacao)">Entregar</button>
+              }
               <button type="button" class="pequeno" (click)="editar(doacao)">Editar</button>
               <button type="button" class="pequeno perigo" (click)="remover(doacao)">Remover</button>
             </td>

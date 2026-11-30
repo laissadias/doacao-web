@@ -1,7 +1,8 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Doacao } from './doacao.model';
+import { Observable } from 'rxjs';
+import { Doacao, StatusDoacao } from './doacao.model';
 import { DoacaoService } from './doacao.service';
 
 @Component({
@@ -15,6 +16,7 @@ export class App implements OnInit {
 
   protected readonly doacoes = signal<Doacao[]>([]);
   protected readonly erro = signal('');
+  protected readonly aviso = signal('');
 
   protected readonly alimento = signal('');
   protected readonly nomeDoador = signal('');
@@ -60,7 +62,7 @@ export class App implements OnInit {
         this.limparFormulario();
         this.carregar();
       },
-      error: (resposta: HttpErrorResponse) => this.tratarErro(resposta),
+      error: (resposta: HttpErrorResponse) => this.tratarErroFormulario(resposta),
     });
   }
 
@@ -85,6 +87,7 @@ export class App implements OnInit {
       return;
     }
 
+    this.aviso.set('');
     this.servico.remover(doacao.id).subscribe({
       next: () => {
         if (this.editandoId() === doacao.id) {
@@ -92,17 +95,50 @@ export class App implements OnInit {
         }
         this.carregar();
       },
-      error: () => this.errosFormulario.set(['Não foi possível remover a doação.']),
+      error: (resposta: HttpErrorResponse) => this.aviso.set(this.mensagemDeErro(resposta)),
     });
   }
 
-  private tratarErro(resposta: HttpErrorResponse): void {
+  protected reservar(doacao: Doacao): void {
+    this.executarAcao(doacao, (id) => this.servico.reservar(id));
+  }
+
+  protected entregar(doacao: Doacao): void {
+    this.executarAcao(doacao, (id) => this.servico.entregar(id));
+  }
+
+  private executarAcao(doacao: Doacao, acao: (id: number) => Observable<Doacao>): void {
+    if (doacao.id === undefined) {
+      return;
+    }
+
+    this.aviso.set('');
+    acao(doacao.id).subscribe({
+      next: () => this.carregar(),
+      error: (resposta: HttpErrorResponse) => {
+        this.aviso.set(this.mensagemDeErro(resposta));
+        this.carregar();
+      },
+    });
+  }
+
+  private mensagemDeErro(resposta: HttpErrorResponse): string {
+    const corpo = resposta.error as { erro?: string } | null;
+
+    if (resposta.status === 409 && corpo?.erro) {
+      return corpo.erro;
+    }
+    if (resposta.status === 404) {
+      return 'Doação não encontrada. Ela pode ter sido removida.';
+    }
+    return 'Não foi possível concluir a ação. A API está no ar?';
+  }
+
+  private tratarErroFormulario(resposta: HttpErrorResponse): void {
     if (resposta.status === 400 && resposta.error) {
       this.errosFormulario.set(Object.values(resposta.error as Record<string, string>));
-    } else if (resposta.status === 404) {
-      this.errosFormulario.set(['Doação não encontrada. Ela pode ter sido removida.']);
     } else {
-      this.errosFormulario.set(['Não foi possível salvar. A API está no ar?']);
+      this.errosFormulario.set([this.mensagemDeErro(resposta)]);
     }
   }
 
@@ -115,7 +151,25 @@ export class App implements OnInit {
     this.errosFormulario.set([]);
   }
 
+  protected rotulo(status?: StatusDoacao): string {
+    switch (status) {
+      case 'RESERVADA':
+        return 'Reservada';
+      case 'ENTREGUE':
+        return 'Entregue';
+      default:
+        return 'Disponível';
+    }
+  }
+
+  protected classeStatus(status?: StatusDoacao): string {
+    return `status status-${(status ?? 'DISPONIVEL').toLowerCase()}`;
+  }
+
   protected situacao(doacao: Doacao): string {
+    if (doacao.status === 'RESERVADA' || doacao.status === 'ENTREGUE') {
+      return '—';
+    }
     if (doacao.validadeEmDias <= 0) {
       return 'Vencida';
     }
