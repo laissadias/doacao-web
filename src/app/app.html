@@ -58,7 +58,7 @@
             <td>{{ doacao.alimento }}</td>
             <td>{{ doacao.nomeDoador }}</td>
             <td>{{ doacao.quantidadeKg }} kg</td>
-            <td>{{ doacao.validadeEmDias }} dias</td>
+            <td>{{ doacao.validadeEmDias }} {{ doacao.validadeEmDias === 1 ? 'dia' : 'dias' }}</td>
             <td>{{ situacao(doacao) }}</td>
           </tr>
         }
