@@ -20,6 +20,7 @@ export class App implements OnInit {
   protected readonly nomeDoador = signal('');
   protected readonly quantidadeKg = signal<number | null>(null);
   protected readonly validadeEmDias = signal<number | null>(null);
+  protected readonly editandoId = signal<number | null>(null);
   protected readonly errosFormulario = signal<string[]>([]);
 
   ngOnInit(): void {
@@ -33,7 +34,7 @@ export class App implements OnInit {
     });
   }
 
-  protected cadastrar(): void {
+  protected salvar(): void {
     this.errosFormulario.set([]);
 
     const quantidade = this.quantidadeKg();
@@ -44,26 +45,65 @@ export class App implements OnInit {
       return;
     }
 
-    const nova: Doacao = {
+    const dados: Doacao = {
       alimento: this.alimento(),
       nomeDoador: this.nomeDoador(),
       quantidadeKg: quantidade,
       validadeEmDias: validade,
     };
 
-    this.servico.cadastrar(nova).subscribe({
+    const id = this.editandoId();
+    const chamada = id === null ? this.servico.cadastrar(dados) : this.servico.atualizar(id, dados);
+
+    chamada.subscribe({
       next: () => {
         this.limparFormulario();
         this.carregar();
       },
-      error: (resposta: HttpErrorResponse) => {
-        if (resposta.status === 400 && resposta.error) {
-          this.errosFormulario.set(Object.values(resposta.error as Record<string, string>));
-        } else {
-          this.errosFormulario.set(['Não foi possível cadastrar. A API está no ar?']);
-        }
-      },
+      error: (resposta: HttpErrorResponse) => this.tratarErro(resposta),
     });
+  }
+
+  protected editar(doacao: Doacao): void {
+    this.errosFormulario.set([]);
+    this.alimento.set(doacao.alimento);
+    this.nomeDoador.set(doacao.nomeDoador);
+    this.quantidadeKg.set(doacao.quantidadeKg);
+    this.validadeEmDias.set(doacao.validadeEmDias);
+    this.editandoId.set(doacao.id ?? null);
+  }
+
+  protected cancelarEdicao(): void {
+    this.limparFormulario();
+  }
+
+  protected remover(doacao: Doacao): void {
+    if (doacao.id === undefined) {
+      return;
+    }
+    if (!confirm(`Remover a doação de ${doacao.alimento}?`)) {
+      return;
+    }
+
+    this.servico.remover(doacao.id).subscribe({
+      next: () => {
+        if (this.editandoId() === doacao.id) {
+          this.limparFormulario();
+        }
+        this.carregar();
+      },
+      error: () => this.errosFormulario.set(['Não foi possível remover a doação.']),
+    });
+  }
+
+  private tratarErro(resposta: HttpErrorResponse): void {
+    if (resposta.status === 400 && resposta.error) {
+      this.errosFormulario.set(Object.values(resposta.error as Record<string, string>));
+    } else if (resposta.status === 404) {
+      this.errosFormulario.set(['Doação não encontrada. Ela pode ter sido removida.']);
+    } else {
+      this.errosFormulario.set(['Não foi possível salvar. A API está no ar?']);
+    }
   }
 
   private limparFormulario(): void {
@@ -71,6 +111,8 @@ export class App implements OnInit {
     this.nomeDoador.set('');
     this.quantidadeKg.set(null);
     this.validadeEmDias.set(null);
+    this.editandoId.set(null);
+    this.errosFormulario.set([]);
   }
 
   protected situacao(doacao: Doacao): string {

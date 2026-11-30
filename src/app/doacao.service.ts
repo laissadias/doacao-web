@@ -15,4 +15,12 @@ export class DoacaoService {
   cadastrar(doacao: Doacao): Observable<Doacao> {
     return this.http.post<Doacao>(this.url, doacao);
   }
+
+  atualizar(id: number, doacao: Doacao): Observable<Doacao> {
+    return this.http.put<Doacao>(`${this.url}/${id}`, doacao);
+  }
+
+  remover(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.url}/${id}`);
+  }
 }

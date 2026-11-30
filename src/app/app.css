@@ -71,3 +71,28 @@ button {
 button:hover {
   background: #17573a;
 }
+button.secundario {
+  background: #6b7280;
+}
+
+button.secundario:hover {
+  background: #4b5563;
+}
+
+button.pequeno {
+  padding: 0.3rem 0.7rem;
+  font-size: 0.85rem;
+}
+
+button.perigo {
+  background: #b00020;
+}
+
+button.perigo:hover {
+  background: #8a001a;
+}
+
+.acoes {
+  display: flex;
+  gap: 0.5rem;
+}

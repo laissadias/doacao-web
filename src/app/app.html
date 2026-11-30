@@ -2,9 +2,9 @@
   <h1>Doações disponíveis</h1>
 
   <section class="formulario">
-    <h2>Cadastrar doação</h2>
+    <h2>{{ editandoId() === null ? 'Cadastrar doação' : 'Editar doação' }}</h2>
 
-    <form (ngSubmit)="cadastrar()" novalidate>
+    <form (ngSubmit)="salvar()" novalidate>
       <label>
         Alimento
         <input type="text" name="alimento" [(ngModel)]="alimento" />
@@ -25,7 +25,13 @@
         <input type="number" name="validadeEmDias" [(ngModel)]="validadeEmDias" />
       </label>
 
-      <button type="submit">Cadastrar</button>
+      <button type="submit">
+        {{ editandoId() === null ? 'Cadastrar' : 'Salvar alterações' }}
+      </button>
+
+      @if (editandoId() !== null) {
+        <button type="button" class="secundario" (click)="cancelarEdicao()">Cancelar</button>
+      }
     </form>
 
     @if (errosFormulario().length > 0) {
@@ -50,6 +56,7 @@
           <th>Quantidade</th>
           <th>Validade</th>
           <th>Situação</th>
+          <th>Ações</th>
         </tr>
       </thead>
       <tbody>
@@ -60,6 +67,10 @@
             <td>{{ doacao.quantidadeKg }} kg</td>
             <td>{{ doacao.validadeEmDias }} {{ doacao.validadeEmDias === 1 ? 'dia' : 'dias' }}</td>
             <td>{{ situacao(doacao) }}</td>
+            <td class="acoes">
+              <button type="button" class="pequeno" (click)="editar(doacao)">Editar</button>
+              <button type="button" class="pequeno perigo" (click)="remover(doacao)">Remover</button>
+            </td>
           </tr>
         }
       </tbody>
