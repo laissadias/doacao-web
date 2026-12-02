@@ -126,3 +126,45 @@ button.sucesso {
 button.sucesso:hover {
   background: #163b78;
 }
+.notificacoes {
+  margin-top: 2rem;
+  padding: 1rem 1.2rem;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+
+.notificacoes h2 {
+  margin-top: 0;
+  font-size: 1.1rem;
+}
+
+.lista-notificacoes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.lista-notificacoes li {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #eee;
+}
+
+.lista-notificacoes .texto {
+  flex: 1;
+}
+
+.lista-notificacoes .hora {
+  color: #6b7280;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.aviso-servico {
+  color: #8a5a00;
+  background: #fff4d6;
+  padding: 0.6rem 0.8rem;
+  border-radius: 4px;
+}

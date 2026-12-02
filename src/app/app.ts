@@ -1,9 +1,11 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Doacao, StatusDoacao } from './doacao.model';
 import { DoacaoService } from './doacao.service';
+import { Notificacao } from './notificacao.model';
+import { NotificacaoService } from './notificacao.service';
 
 @Component({
   selector: 'app-root',
@@ -11,12 +13,17 @@ import { DoacaoService } from './doacao.service';
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
-export class App implements OnInit {
+export class App implements OnInit, OnDestroy {
   private readonly servico = inject(DoacaoService);
+  private readonly servicoNotificacoes = inject(NotificacaoService);
 
   protected readonly doacoes = signal<Doacao[]>([]);
   protected readonly erro = signal('');
   protected readonly aviso = signal('');
+
+  protected readonly notificacoes = signal<Notificacao[]>([]);
+  protected readonly notificacoesIndisponiveis = signal(false);
+  private temporizador: ReturnType<typeof setInterval> | undefined;
 
   protected readonly alimento = signal('');
   protected readonly nomeDoador = signal('');
@@ -27,12 +34,30 @@ export class App implements OnInit {
 
   ngOnInit(): void {
     this.carregar();
+    this.carregarNotificacoes();
+    this.temporizador = setInterval(() => this.carregarNotificacoes(), 3000);
+  }
+
+  ngOnDestroy(): void {
+    if (this.temporizador !== undefined) {
+      clearInterval(this.temporizador);
+    }
   }
 
   private carregar(): void {
     this.servico.listar().subscribe({
       next: (lista) => this.doacoes.set(lista),
       error: () => this.erro.set('Não foi possível carregar as doações. A API está no ar?'),
+    });
+  }
+
+  private carregarNotificacoes(): void {
+    this.servicoNotificacoes.listar().subscribe({
+      next: (lista) => {
+        this.notificacoes.set(lista);
+        this.notificacoesIndisponiveis.set(false);
+      },
+      error: () => this.notificacoesIndisponiveis.set(true),
     });
   }
 
@@ -164,6 +189,22 @@ export class App implements OnInit {
 
   protected classeStatus(status?: StatusDoacao): string {
     return `status status-${(status ?? 'DISPONIVEL').toLowerCase()}`;
+  }
+
+  protected classeNotificacao(tipo: string): string {
+    switch (tipo) {
+      case 'RESERVADA':
+        return 'status status-reservada';
+      case 'ENTREGUE':
+        return 'status status-entregue';
+      default:
+        return 'status status-disponivel';
+    }
+  }
+
+  protected horario(valor: string | number): string {
+    const data = typeof valor === 'number' ? new Date(valor < 1e12 ? valor * 1000 : valor) : new Date(valor);
+    return data.toLocaleString('pt-BR');
   }
 
   protected situacao(doacao: Doacao): string {

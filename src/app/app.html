@@ -88,4 +88,24 @@
       </tbody>
     </table>
   }
+
+  <section class="notificacoes">
+    <h2>Notificações</h2>
+
+    @if (notificacoesIndisponiveis()) {
+      <p class="aviso-servico">Serviço de notificações indisponível no momento.</p>
+    } @else if (notificacoes().length === 0) {
+      <p>Nenhuma notificação ainda.</p>
+    } @else {
+      <ul class="lista-notificacoes">
+        @for (n of notificacoes().slice(0, 10); track n.id) {
+          <li>
+            <span [class]="classeNotificacao(n.tipo)">{{ n.tipo }}</span>
+            <span class="texto">{{ n.mensagem }}</span>
+            <span class="hora">{{ horario(n.criadaEm) }}</span>
+          </li>
+        }
+      </ul>
+    }
+  </section>
 </main>
